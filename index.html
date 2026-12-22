@@ -402,195 +402,6 @@
       opacity: 1;
     }
 
-    /* Customization & Wallpaper Preview Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
-      background: rgba(3, 1, 6, 0.74);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      touch-action: pan-y;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-card {
-      width: min(92vw, 430px);
-      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      padding: 20px 22px;
-      border-radius: 18px;
-      background: rgba(16, 9, 22, 0.95);
-      border: 1px solid rgba(255, 198, 226, 0.22);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 36px rgba(255, 128, 188, 0.12);
-      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
-      color: #f6eef6;
-      transform: translateY(10px) scale(0.97);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-title { font-size: 15px; font-weight: 500; letter-spacing: 0.04em; }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: rgba(240, 228, 240, 0.68);
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      min-width: 38px;
-      min-height: 38px;
-      margin: -6px -8px -6px 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-    }
-
-    .modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-
-    .field { margin-bottom: 12px; }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: rgba(224, 208, 226, 0.72);
-      margin-bottom: 5px;
-    }
-
-    .field input,
-    .field textarea {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 208, 232, 0.20);
-      border-radius: 10px;
-      padding: 9px 12px;
-      color: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .field input:focus,
-    .field textarea:focus {
-      border-color: var(--accent);
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    .field textarea {
-      resize: vertical;
-      min-height: 96px;
-      line-height: 1.6;
-    }
-
-    .share-fallback {
-      display: none;
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px dashed rgba(255, 198, 226, 0.28);
-    }
-
-    .share-fallback.show { display: block; }
-
-    .share-fallback label {
-      display: block;
-      font-size: 11px;
-      color: rgba(255, 212, 234, 0.85);
-      margin-bottom: 6px;
-    }
-
-    .share-fallback input {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 208, 232, 0.2);
-      border-radius: 8px;
-      padding: 7px 10px;
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .btn-secondary,
-    .btn-primary {
-      border: none;
-      border-radius: 999px;
-      min-height: 38px;
-      padding: 8px 16px;
-      font-size: 13px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-secondary { background: rgba(255, 255, 255, 0.10); color: rgba(246, 238, 246, 0.92); }
-    .btn-primary   { background: linear-gradient(135deg, #ff99c8, #e66aa8); color: #160610; font-weight: 600; }
-    .btn-secondary:hover, .btn-primary:hover { opacity: 0.92; }
-    .btn-secondary:active, .btn-primary:active { transform: scale(0.97); }
-
-    /* Mobile / WeChat Wallpaper Preview Modal */
-    .snap-card {
-      width: min(92vw, 380px);
-      text-align: center;
-    }
-
-    .snap-preview-img {
-      display: block;
-      width: 100%;
-      max-height: 60dvh;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 208, 232, 0.22);
-      background: #020104;
-      margin-bottom: 12px;
-      -webkit-touch-callout: default;
-      user-select: auto;
-      -webkit-user-select: auto;
-    }
-
-    .snap-tip {
-      font-size: 12px;
-      color: rgba(244, 224, 238, 0.78);
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-    }
-
     /* Toast */
     .toast {
       position: fixed;
@@ -625,10 +436,6 @@
       }
       .hint-pill { display: none !important; }
       .g-char { filter: none !important; }
-      .field input,
-      .field textarea {
-        font-size: 16px;
-      }
     }
 
     /* Portrait Phone Layout (360px - 820px portrait) */
@@ -739,8 +546,6 @@
       .dock-btn > span:not(.theme-cycle-orb) { display: none; }
       .theme-dots { display: none; }
       .theme-cycle-btn { display: inline-flex; }
-      .field textarea { min-height: 68px; }
-      .modal-card { padding: 14px 18px; }
     }
   </style>
 </head>
@@ -785,64 +590,10 @@
       <svg id="iconAudioOn" viewBox="0 0 24 24" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
       <span>音乐</span>
     </button>
-    <button class="dock-btn" id="btnEdit" title="定制祝福文案与分享链接">
-      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <span>定制</span>
-    </button>
-    <button class="dock-btn" id="btnSnap" title="保存高清壁纸截图">
-      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      <span>壁纸</span>
-    </button>
     <button class="dock-btn" id="btnClean" title="纯净录屏模式 (按 H 切换)">
       <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
   </nav>
-
-  <!-- Blessing Customization Modal -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">定制专属圣诞祝福</span>
-        <button class="modal-close" id="btnModalClose" aria-label="关闭">&times;</button>
-      </div>
-      <div class="field">
-        <label for="inpTitle">英文标题</label>
-        <input id="inpTitle" type="text" maxlength="40" />
-      </div>
-      <div class="field">
-        <label for="inpTo">收信人称呼（显示在 TO: 后）</label>
-        <input id="inpTo" type="text" maxlength="32" placeholder="例如：亲爱的你" />
-      </div>
-      <div class="field">
-        <label for="inpMsg">祝福诗句（每行一句）</label>
-        <textarea id="inpMsg" rows="5"></textarea>
-      </div>
-      <div class="share-fallback" id="shareFallback">
-        <label for="shareLinkOut">请长按全选复制下方专属链接，或点击微信右上角转发：</label>
-        <input id="shareLinkOut" type="text" readonly />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="btnCopyLink">复制分享链接</button>
-        <button class="btn-primary" id="btnApplyEdit">保存并重播</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile / WeChat Wallpaper Preview Modal -->
-  <div class="modal-backdrop" id="snapModal">
-    <div class="modal-card snap-card">
-      <div class="modal-header">
-        <span class="modal-title">专属圣诞壁纸</span>
-        <button class="modal-close" id="btnSnapClose" aria-label="关闭">&times;</button>
-      </div>
-      <img class="snap-preview-img" id="snapPreviewImg" alt="圣诞树高清壁纸" />
-      <div class="snap-tip">长按上方图片即可保存到手机相册</div>
-      <div class="modal-actions" style="justify-content:center;">
-        <button class="btn-secondary" id="btnSnapShare" style="display:none">系统分享 / 保存</button>
-        <button class="btn-primary" id="btnSnapDone">完成</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -2944,7 +2695,6 @@
   }
 
   let resizeTimer = null;
-  let pendingResize = false;
 
   function resize() {
     const maxDpr = isMobilePerf ? 1.5 : 2.0;
@@ -2968,10 +2718,6 @@
   }
 
   window.addEventListener('resize', () => {
-    // Skip FBO reallocation when soft keyboard opens over modal on Android
-    const modalOpen = document.getElementById('editModal')?.classList.contains('open')
-                   || document.getElementById('snapModal')?.classList.contains('open');
-    if (modalOpen) { pendingResize = true; return; }
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resize, 110);
   });
@@ -3664,7 +3410,7 @@
   requestAnimationFrame(tick);
 
   /* =========================================================================
-   * 13. CONTROLS, THEME SWITCHER, CUSTOMIZATION MODAL & WALLPAPER SNAPSHOT
+   * 13. CONTROLS & THEME SWITCHER
    * ========================================================================= */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -3739,229 +3485,10 @@
   });
 
   window.addEventListener('keydown', e => {
-    if (editModal.classList.contains('open') || snapModal.classList.contains('open')) {
-      if (e.key === 'Escape') { closeEditModal(); closeSnapModal(); }
-      return;
-    }
     if (e.key === 'h' || e.key === 'H') toggleCinemaMode();
     else if (e.key === 'r' || e.key === 'R') replayAll();
     else if (e.key === 'm' || e.key === 'M') btnAudio.click();
     else if (e.key >= '1' && e.key <= '4') selectTheme(Number(e.key) - 1);
-  });
-
-  const editModal = document.getElementById('editModal');
-  const inpTitle = document.getElementById('inpTitle');
-  const inpTo = document.getElementById('inpTo');
-  const inpMsg = document.getElementById('inpMsg');
-  const shareFallbackEl = document.getElementById('shareFallback');
-  const shareLinkOutEl = document.getElementById('shareLinkOut');
-
-  function openEditModal() {
-    inpTitle.value = userConfig.title;
-    inpTo.value = extractRecipientName(userConfig.to);
-    inpMsg.value = userConfig.lines.join('\n');
-    shareFallbackEl.classList.remove('show');
-    editModal.classList.add('open');
-  }
-  function closeEditModal() {
-    editModal.classList.remove('open');
-    if (pendingResize) { pendingResize = false; resize(); }
-  }
-
-  document.getElementById('btnEdit').addEventListener('click', openEditModal);
-  document.getElementById('btnModalClose').addEventListener('click', closeEditModal);
-  editModal.addEventListener('click', e => { if (e.target === editModal) closeEditModal(); });
-
-  function applyModalValues() {
-    userConfig.title = inpTitle.value.trim() || DEFAULT_GREETING.title;
-    userConfig.to = formatToLine(inpTo.value);
-    const rawLines = inpMsg.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    userConfig.lines = rawLines.length ? rawLines : DEFAULT_GREETING.lines.slice();
-    const recName = extractRecipientName(userConfig.to);
-    document.title = recName ? `${userConfig.title} — 给${recName}` : `${userConfig.title} — noel.js`;
-    rebuildGreetingDom();
-  }
-
-  document.getElementById('btnApplyEdit').addEventListener('click', () => {
-    applyModalValues();
-    closeEditModal();
-    replayAll();
-    showToast('祝福已更新，正在重播');
-  });
-
-  function copyTextRobust(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(() => true).catch(() => copyViaExecCommand(text));
-    }
-    return Promise.resolve(copyViaExecCommand(text));
-  }
-
-  function copyViaExecCommand(text) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, text.length);
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-
-  document.getElementById('btnCopyLink').addEventListener('click', async () => {
-    applyModalValues();
-    const url = new URL(window.location.href);
-    url.search = '';
-    url.hash = '';
-    const recName = extractRecipientName(userConfig.to);
-    if (recName && userConfig.to !== DEFAULT_GREETING.to) {
-      url.searchParams.set('to', recName);
-    }
-    if (userConfig.title !== DEFAULT_GREETING.title) {
-      url.searchParams.set('title', userConfig.title);
-    }
-    const defaultMsg = DEFAULT_GREETING.lines.join('\n');
-    const curMsg = userConfig.lines.join('\n');
-    if (curMsg !== defaultMsg) {
-      url.searchParams.set('msg', curMsg);
-    }
-    if (targetThemeIdx !== 0) {
-      url.searchParams.set('theme', THEMES[targetThemeIdx].id);
-    }
-    const finalUrl = url.toString();
-    try { window.history.replaceState(null, '', finalUrl); } catch {}
-    const copied = await copyTextRobust(finalUrl);
-    if (copied) {
-      shareFallbackEl.classList.remove('show');
-      showToast('专属祝福链接已复制');
-    } else {
-      shareLinkOutEl.value = finalUrl;
-      shareFallbackEl.classList.add('show');
-      shareLinkOutEl.focus();
-      shareLinkOutEl.select();
-      showToast('请长按复制下方专属链接');
-    }
-  });
-
-  // Mobile / WeChat Wallpaper Preview Modal
-  const snapModal = document.getElementById('snapModal');
-  const snapPreviewImg = document.getElementById('snapPreviewImg');
-  const btnSnapShare = document.getElementById('btnSnapShare');
-  let lastSnapBlob = null;
-
-  function closeSnapModal() {
-    snapModal.classList.remove('open');
-    if (pendingResize) { pendingResize = false; resize(); }
-  }
-  document.getElementById('btnSnapClose').addEventListener('click', closeSnapModal);
-  document.getElementById('btnSnapDone').addEventListener('click', closeSnapModal);
-  snapModal.addEventListener('click', e => { if (e.target === snapModal) closeSnapModal(); });
-  btnSnapShare.addEventListener('click', async () => {
-    if (!lastSnapBlob || !navigator.share) return;
-    try {
-      const file = new File([lastSnapBlob], `noel-christmas-tree-${THEMES[targetThemeIdx].id}.png`, { type: 'image/png' });
-      await navigator.share({ files: [file], title: userConfig.title });
-    } catch {}
-  });
-
-  document.getElementById('btnSnap').addEventListener('click', () => {
-    renderFrame(0.001);
-    const out = document.createElement('canvas');
-    out.width = viewW;
-    out.height = viewH;
-    const ctx = out.getContext('2d');
-    ctx.drawImage(canvas, 0, 0, viewW, viewH);
-
-    const s = dpr;
-    const codeRect = codePanelEl.getBoundingClientRect();
-    const tabRect = document.querySelector('.code-tab').getBoundingClientRect();
-    ctx.save();
-    ctx.scale(s, s);
-    ctx.globalAlpha = parseFloat(getComputedStyle(codePanelEl).opacity) || 1;
-    const tabFontSize = parseFloat(getComputedStyle(document.querySelector('.code-tab')).fontSize);
-    ctx.font = `400 ${tabFontSize}px Menlo, monospace`;
-    ctx.fillStyle = 'rgba(232, 226, 236, 0.85)';
-    ctx.fillText('noel.js', tabRect.left, tabRect.top + tabFontSize);
-    ctx.fillStyle = 'rgba(240, 232, 242, 0.65)';
-    ctx.fillRect(tabRect.left, tabRect.bottom - 1, Math.min(58, tabRect.width), 1);
-
-    const lineFontSize = parseFloat(getComputedStyle(codeLinesEl).fontSize);
-    ctx.font = `400 ${lineFontSize}px Menlo, monospace`;
-    codeRowEls.forEach(entry => {
-      if (!entry.row.classList.contains('visible')) return;
-      if (getComputedStyle(entry.row).display === 'none') return;
-      const numRect = entry.row.querySelector('.line-num').getBoundingClientRect();
-      const txtRect = entry.txt.getBoundingClientRect();
-      ctx.fillStyle = 'rgba(142, 134, 150, 0.50)';
-      ctx.textAlign = 'right';
-      ctx.fillText(String(entry.item.num), numRect.right, numRect.top + lineFontSize * 1.05);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = entry.item.text.startsWith('//') ? 'rgba(146,138,154,0.75)' : 'rgba(222,216,228,0.88)';
-      ctx.fillText(entry.txt.textContent, txtRect.left, txtRect.top + lineFontSize * 1.05);
-    });
-    ctx.globalAlpha = 1;
-
-    const gt = greetingTitleEl;
-    if (parseFloat(getComputedStyle(gt).opacity) > 0.1) {
-      const isCentered = getComputedStyle(greetingPanelEl).textAlign === 'center';
-      ctx.textAlign = isCentered ? 'center' : 'left';
-      const tr = gt.getBoundingClientRect();
-      const tStyle = getComputedStyle(gt);
-      ctx.font = `${tStyle.fontWeight} ${tStyle.fontSize} ${tStyle.fontFamily}`;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = THEMES[targetThemeIdx].accentCss;
-      ctx.shadowBlur = 16;
-      ctx.fillText(userConfig.title, isCentered ? tr.left + tr.width * 0.5 : tr.left + 2, tr.bottom - 10);
-
-      const toRect = greetingToEl.getBoundingClientRect();
-      const toStyle = getComputedStyle(greetingToEl);
-      ctx.font = `${toStyle.fontSize} ${toStyle.fontFamily}`;
-      ctx.shadowBlur = 8;
-      const shownTo = Array.from(greetingToEl.querySelectorAll('.g-char.shown')).map(e => e.textContent).join('');
-      if (shownTo) ctx.fillText(shownTo, isCentered ? toRect.left + toRect.width * 0.5 : toRect.left, toRect.bottom - 5);
-
-      const bodyStyle = getComputedStyle(greetingBodyEl);
-      ctx.font = `${bodyStyle.fontSize} ${bodyStyle.fontFamily}`;
-      ctx.shadowBlur = 6;
-      greetingBodyEl.querySelectorAll('.greeting-line').forEach(lineEl => {
-        const lr = lineEl.getBoundingClientRect();
-        const txt = Array.from(lineEl.querySelectorAll('.g-char.shown')).map(e => e.textContent).join('');
-        if (txt) ctx.fillText(txt, isCentered ? lr.left + lr.width * 0.5 : lr.left, lr.bottom - 6);
-      });
-    }
-    ctx.restore();
-
-    const dataUrl = out.toDataURL('image/png');
-    if (isTouchDevice || isMobileUA) {
-      snapPreviewImg.src = dataUrl;
-      btnSnapShare.style.display = 'none';
-      lastSnapBlob = null;
-      out.toBlob(blob => {
-        if (!blob) return;
-        lastSnapBlob = blob;
-        try {
-          const testFile = new File([blob], 'christmas-tree.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
-            btnSnapShare.style.display = '';
-          }
-        } catch {}
-      }, 'image/png');
-      snapModal.classList.add('open');
-    } else {
-      const a = document.createElement('a');
-      a.download = `noel-christmas-tree-${THEMES[targetThemeIdx].id}.png`;
-      a.href = dataUrl;
-      a.click();
-      showToast('高清圣诞壁纸已保存');
-    }
   });
 
   window.__NOEL_DEBUG__ = {
