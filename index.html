@@ -609,8 +609,8 @@
         <input id="inpTitle" type="text" maxlength="40" />
       </div>
       <div class="field">
-        <label for="inpTo">收信人称呼</label>
-        <input id="inpTo" type="text" maxlength="32" />
+        <label for="inpTo">收信人称呼（显示在 TO: 后）</label>
+        <input id="inpTo" type="text" maxlength="32" placeholder="例如：亲爱的你" />
       </div>
       <div class="field">
         <label for="inpMsg">祝福诗句（每行一句）</label>
@@ -740,10 +740,23 @@
     ]
   };
 
+  function extractRecipientName(toStr) {
+    return (toStr || '').trim().replace(/^to\s*[:：]\s*/i, '').trim();
+  }
+
+  function formatToLine(raw) {
+    const name = extractRecipientName(raw);
+    return name ? `TO: ${name}` : DEFAULT_GREETING.to;
+  }
+
   function parseQueryConfig() {
     const p = new URLSearchParams(window.location.search);
     const title = p.get('title') || DEFAULT_GREETING.title;
-    const to = p.get('to') || DEFAULT_GREETING.to;
+    const rawTo = p.get('to') || p.get('name');
+    const to = rawTo ? formatToLine(rawTo) : DEFAULT_GREETING.to;
+    if (rawTo) {
+      document.title = `${title} — 给${extractRecipientName(to)}`;
+    }
     const msg = p.get('msg');
     const lines = msg
       ? msg.split(/\r?\n|\\n/).map(s => s.trim()).filter(Boolean)
@@ -3224,7 +3237,7 @@
 
   function openEditModal() {
     inpTitle.value = userConfig.title;
-    inpTo.value = userConfig.to;
+    inpTo.value = extractRecipientName(userConfig.to);
     inpMsg.value = userConfig.lines.join('\n');
     editModal.classList.add('open');
   }
@@ -3236,9 +3249,11 @@
 
   function applyModalValues() {
     userConfig.title = inpTitle.value.trim() || DEFAULT_GREETING.title;
-    userConfig.to = inpTo.value.trim() || DEFAULT_GREETING.to;
+    userConfig.to = formatToLine(inpTo.value);
     const rawLines = inpMsg.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     userConfig.lines = rawLines.length ? rawLines : DEFAULT_GREETING.lines.slice();
+    const recName = extractRecipientName(userConfig.to);
+    document.title = recName ? `${userConfig.title} — 给${recName}` : `${userConfig.title} — noel.js`;
     rebuildGreetingDom();
   }
 
@@ -3252,10 +3267,23 @@
   document.getElementById('btnCopyLink').addEventListener('click', async () => {
     applyModalValues();
     const url = new URL(window.location.href);
-    url.searchParams.set('title', userConfig.title);
-    url.searchParams.set('to', userConfig.to);
-    url.searchParams.set('msg', userConfig.lines.join('\n'));
-    url.searchParams.set('theme', THEMES[targetThemeIdx].id);
+    url.search = '';
+    url.hash = '';
+    const recName = extractRecipientName(userConfig.to);
+    if (recName && userConfig.to !== DEFAULT_GREETING.to) {
+      url.searchParams.set('to', recName);
+    }
+    if (userConfig.title !== DEFAULT_GREETING.title) {
+      url.searchParams.set('title', userConfig.title);
+    }
+    const defaultMsg = DEFAULT_GREETING.lines.join('\n');
+    const curMsg = userConfig.lines.join('\n');
+    if (curMsg !== defaultMsg) {
+      url.searchParams.set('msg', curMsg);
+    }
+    if (targetThemeIdx !== 0) {
+      url.searchParams.set('theme', THEMES[targetThemeIdx].id);
+    }
     try {
       await navigator.clipboard.writeText(url.toString());
       showToast('专属祝福链接已复制');
