@@ -1487,13 +1487,23 @@
     if (uIsHeartCore < 0.5) {
       float formActive = step(0.002, uFormProgress);
       float formed = formActive * smoothstep(h - 0.06, h + 0.08, uFormProgress);
-      // Sleek organic dark-plum holographic cone above wave -> recessed dark velvet shadow core below wave!
-      float smoothR = 2.34 * pow(max(1.0 - h, 0.0001), 0.88) * (1.0 + 0.08 * sin(h * 3.14159)) * 0.84;
+      // Sleek smoky inner spine above wave (0.72x so rising weave thread glides cleanly around it!) -> recessed velvet shadow core below!
+      float smoothR = 2.34 * pow(max(1.0 - h, 0.0001), 0.88) * (1.0 + 0.08 * sin(h * 3.14159)) * 0.72;
       float curR = max(length(aPos.xz), 0.0001);
       vec2 dirXZ = aPos.xz / curR;
       vec3 ghostPos = vec3(dirXZ.x * smoothR, aPos.y, dirXZ.y * smoothR);
       vec3 formedPos = vec3(aPos.x * 0.78, aPos.y, aPos.z * 0.78);
       p = mix(ghostPos, formedPos, formed);
+      vec3 smoothN = normalize(vec3(dirXZ.x, 0.42, dirXZ.y));
+      vec3 blendedN = normalize(mix(smoothN, aNormal, formed));
+      vec4 wp = uTreeRot * vec4(p, 1.0);
+      vWorldPos = wp.xyz;
+      vLocalPos = aPos;
+      vNormal = normalize(mat3(uTreeRot) * blendedN);
+      vH = h;
+      vLobe = aMeta.y;
+      gl_Position = uViewProj * wp;
+      return;
     }
     vec4 wp = uTreeRot * vec4(p, 1.0);
     vWorldPos = wp.xyz;
@@ -1545,15 +1555,20 @@
       return;
     }
 
-    // Fine horizontal holographic strata scan-rings during dust.gather() & rising tree.formFrom()!
-    float strata = 0.5 + 0.5 * sin(vH * 210.0 - uTime * 2.2);
-    strata = pow(max(strata, 0.0001), 1.8);
-
+    // Soft ethereal dark-plum ghost spine during dust.gather() & rising tree.formFrom() (ZERO hard traffic-cone edges or moire!)
+    float frontDot = dot(N, V);
     float formActive = step(0.002, uFormProgress);
     float formedMask = formActive * smoothstep(vH - 0.07, vH + 0.04, uFormProgress);
     float aboveFront = 1.0 - formedMask;
+    if (frontDot <= 0.02 && formedMask < 0.05) discard;
 
-    // Deep Velvet Inner Occlusion Core (pure rich shadow depth beneath the 52,000 feathery needles — zero visible CG surface!)
+    // Smoothly dissolve ghost edges into pure black night sky with fine velvety twilight rings (matches video t=5.4..6.2s!)
+    float edgeSoft = pow(clamp(frontDot, 0.0, 1.0), 1.65);
+    float mistSwirl = 0.5 + 0.5 * sin(vLocalPos.x * 3.6 + vLocalPos.z * 3.2 + vH * 9.0 - uTime * 1.2);
+    float strata = 0.5 + 0.5 * sin(vH * 215.0 - uTime * 1.6 + mistSwirl * 0.65);
+    strata = pow(max(strata, 0.0001), 2.4);
+
+    // Deep Velvet Inner Occlusion Core (pure rich shadow depth beneath the 54,000 feathery needles — zero visible CG surface!)
     vec3 Lkey = normalize(vec3(0.22, 0.78, 0.62));
     float diffKey = clamp(dot(N, Lkey) * 0.5 + 0.5, 0.0, 1.0);
     float upSlope = smoothstep(-0.22, 0.72, N.y);
@@ -1581,19 +1596,19 @@
     velvetShade *= mix(0.45, 1.0, smoothstep(0.08, 0.55, ndv));
     float baseFeather = smoothstep(0.0, 0.08, vH);
 
-    vec3 ghostCol = mix(uCoreDark * 0.48, uNebulaA * 0.24, strata * 0.80)
-                  + uNebulaB * fresnel * 0.08 * (0.25 + 0.75 * strata);
+    // Whisper-soft smoky dark-plum ghost core (matches video t=5.4..6.2s!)
+    vec3 ghostCol = mix(uCoreDark * 0.38, uNebulaA * 0.13, strata * (0.50 + 0.50 * mistSwirl)) * edgeSoft;
 
-    float ghostAlpha = uGatherAlpha * aboveFront * (0.22 + 0.42 * strata + 0.14 * fresnel) * smoothstep(0.0, 0.04, vH);
+    float ghostAlpha = uGatherAlpha * aboveFront * (0.14 + 0.36 * strata) * edgeSoft * smoothstep(0.0, 0.09, vH) * smoothstep(1.0, 0.93, vH);
     float solidAlpha = formedMask * 0.96 * baseFeather;
 
     float alpha = clamp(max(ghostAlpha, solidAlpha), 0.0, 0.97);
     if (alpha < 0.008) discard;
 
     vec3 finalCol = mix(ghostCol, velvetShade, formedMask);
-    // Soft feathered rose mist formation halo (never a harsh white cut!)
-    float band = exp(-pow((vH - uFormProgress) * 9.0, 2.0)) * formActive * step(uFormProgress, 0.985);
-    finalCol += mix(uNebulaB, vec3(1.0, 0.90, 0.96), 0.35) * band * 0.32;
+    // Subtle feathered misty rose transition where needles blossom out of the dark smoky spine
+    float band = exp(-pow((vH - uFormProgress) * 9.5, 2.0)) * formActive * step(uFormProgress, 0.985) * edgeSoft;
+    finalCol += mix(uNebulaB, vec3(1.0, 0.90, 0.96), 0.30) * band * 0.16 * (0.6 + 0.4 * mistSwirl);
 
     fragColor = vec4(finalCol, alpha);
   }`;
@@ -1869,22 +1884,26 @@
       alpha = uSnow * topFade * (0.28 + 0.52 * tw) * (0.58 + 0.42 * radial);
     }
     // -----------------------------------------------------------------------
-    // ROLE 6: VOLUMETRIC BILLOWING PINK NEBULA MIST CLOUDS (scatter & gather!)
+    // ROLE 6: VOLUMETRIC BILLOWING PINK NEBULA MIST CLOUDS (scatter & smoky gather veil!)
     // -----------------------------------------------------------------------
     else {
-      float puffVis = uScatter * (1.0 - smoothstep(0.08, 0.58, uForm));
-      float ang = aScatter.x + uTime * 0.24 + uGather * 1.35;
-      float coneTaper = mix(1.08, max(0.08, pow(max(1.0 - hNorm * 0.86, 0.0001), 0.9)) * 0.36, uGather);
+      // Gently wraps around the unformed dark pine silhouette during gather & fades right as needles blossom!
+      float aboveForm = 1.0 - smoothstep(hNorm - 0.10, hNorm + 0.16, uForm);
+      float puffVis = uScatter * aboveForm;
+      float ang = aScatter.x + uTime * 0.24 + uGather * 1.45;
+      float coneTaper = mix(1.08, max(0.06, pow(max(1.0 - hNorm * 0.90, 0.0001), 0.86)) * 0.52, uGather);
       float rad = aScatter.y * coneTaper;
       float waveCrest = sin(ang * 4.0 - uTime * 2.4) * 0.24 * (1.0 - uGather);
-      float yC = mix(1.35 + aScatter.z * 0.48 + waveCrest, 1.0 + hNorm * 3.8, uGather);
+      float yC = mix(1.35 + aScatter.z * 0.48 + waveCrest, 0.72 + hNorm * 4.75, uGather);
       localPos = vec3(cos(ang) * rad, yC, sin(ang) * rad);
 
       float crestGlow = 0.5 + 0.5 * sin(ang * 3.0 - uTime * 2.0 + radial * 4.0);
-      col = mix(uNebulaA, uNebulaB, clamp(radial * 0.65 + crestGlow * 0.45, 0.0, 1.0)) * (0.42 + 0.26 * crestGlow);
+      vec3 scatterCol = mix(uNebulaA, uNebulaB, clamp(radial * 0.65 + crestGlow * 0.45, 0.0, 1.0)) * (0.42 + 0.26 * crestGlow);
+      vec3 gatherMistCol = mix(uCoreDark * 0.85, uNebulaA * 0.24, radial * 0.55 + crestGlow * 0.25);
+      col = mix(scatterCol, gatherMistCol, uGather);
       shape = 3.0;
-      ptSize = baseSize * mix(1.26, 0.68, uGather);
-      alpha = puffVis * mix(0.20, 0.07, uGather);
+      ptSize = baseSize * mix(1.26, 0.88, uGather);
+      alpha = puffVis * mix(0.20, 0.055, uGather);
     }
 
     if (alpha < 0.004) {
@@ -2550,8 +2569,8 @@
     const turns = 4.55;
     const angle = 3.35 - u * Math.PI * 2 * turns;
     const surf = sculptedTreeSample(h, angle);
-    // Gently blended between smooth silk envelope and organic bough contour so ribbon melts INTO the tree!
-    const r = lerp(treeEnvelopeRadius(h) * 0.92, surf.r * 0.94, 0.35) + 0.025 * Math.sin(u * 14.0);
+    // Smooth liquid-silk curve hugging gently inside the outer frosted bough tips (zero jagged kinks!)
+    const r = lerp(treeEnvelopeRadius(h) * 0.92, surf.r * 0.94, 0.08) + 0.025 * Math.sin(u * 14.0);
     const y = TREE_BASE_Y + h * TREE_HEIGHT + 0.025 * Math.sin(u * 18.0);
     return [Math.cos(angle) * r, y, Math.sin(angle) * r];
   }
@@ -3618,12 +3637,12 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    // Slender Vertical Apex Spark Needle during dust.gather() -> tree.formFrom() (matches t_05.50s!)
+    // Delicate tiny vertical apex ignition spark during dust.gather() -> tree.formFrom() (matches video t=5.4..6.2s!)
     if (apexSpark > 0.01) {
-      gl.uniform3f(uFlare.uWorldPos, 0, TREE_BASE_Y + TREE_HEIGHT + 0.14, 0);
-      gl.uniform2f(uFlare.uSize, 0.24, 0.42);
+      gl.uniform3f(uFlare.uWorldPos, 0, TREE_BASE_Y + TREE_HEIGHT + 0.06, 0);
+      gl.uniform2f(uFlare.uSize, 0.14, 0.22);
       gl.uniform1f(uFlare.uMode, 3.0);
-      gl.uniform1f(uFlare.uIntensity, apexSpark * 0.95);
+      gl.uniform1f(uFlare.uIntensity, apexSpark * 0.78);
       gl.uniform1f(uFlare.uAnamorphic, 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
