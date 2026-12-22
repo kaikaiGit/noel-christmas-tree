@@ -1791,33 +1791,35 @@
       alpha = rev * (0.36 + 0.34 * tw);
     }
     // -----------------------------------------------------------------------
-    // ROLE 3: PLUMP SPARKLING 3D ROSE-CRYSTAL MOSAIC HEART TOPPER!
+    // ROLE 3: PURE FLOATING LACE-DIAMOND 3D CRYSTAL MOSAIC HEART TOPPER!
     // -----------------------------------------------------------------------
     else if (role < 3.5) {
       float heartGate = smoothstep(0.0, 0.02, uHeart);
       float hProg = heartGate * smoothstep(0.0, 1.0, clamp((uHeart - phase * 0.20) / 0.80, 0.0, 1.0));
       float hEase = hProg * hProg * (3.0 - 2.0 * hProg);
 
+      float hoverY = sin(uTime * 1.65) * 0.024 * hEase;
       float ang = phase * 12.566 + (1.0 - hEase) * 4.2;
       float rOff = (1.0 - hEase) * (0.62 + 0.38 * radial);
       vec3 swirlOrigin = vec3(
         cos(ang) * rOff,
-        6.22 + sin(phase * 17.0) * 0.26 * (1.0 - hEase),
+        6.42 + sin(phase * 17.0) * 0.24 * (1.0 - hEase),
         sin(ang) * rOff
       );
 
-      float beat = 1.0 + 0.035 * pow(max(0.5 + 0.5 * sin(uTime * 2.4), 0.0001), 4.0) * hEase;
-      vec3 heartCenter = vec3(0.0, 6.22, 0.0);
-      vec3 heartTarget = heartCenter + (aHome - heartCenter) * beat;
+      float beat = 1.0 + 0.032 * pow(max(0.5 + 0.5 * sin(uTime * 2.4), 0.0001), 4.0) * hEase;
+      vec3 heartCenter = vec3(0.0, 6.42, 0.0);
+      vec3 heartTarget = heartCenter + (aHome - heartCenter) * beat + vec3(0.0, hoverY, 0.0);
       localPos = mix(swirlOrigin, heartTarget, hEase);
 
-      float tw = pow(max(0.5 + 0.5 * sin(uTime * 4.2 + phase * 48.0), 0.0001), 3.0);
-      col = mix(uHeartRim, uHeartCore, smoothstep(0.14, 0.90, (1.0 - radial * 0.42) * 0.50 + tw * 0.60));
-      col *= (0.44 + 0.36 * radial + 0.82 * tw + (1.0 - hEase) * 0.45);
+      float tw = pow(max(0.5 + 0.5 * sin(uTime * (3.4 + radial * 2.2) + phase * 58.0), 0.0001), 2.8);
+      // Delicate sparkling lace-pink mosaic on pure black (NO flat white pipe rim, NO vertical crease!)
+      col = mix(uHeartRim, uHeartCore, smoothstep(0.28, 0.95, tw * 0.72 + (1.0 - radial) * 0.22));
+      col *= (0.28 + 0.22 * radial + 0.88 * tw + (1.0 - hEase) * 0.42);
 
-      shape = (phase > 0.84) ? 2.0 : 1.0;
-      ptSize = baseSize * (0.90 + 0.38 * tw);
-      alpha = hEase * (0.68 + 0.32 * radial);
+      shape = (phase > 0.88) ? 2.0 : 1.0;
+      ptSize = baseSize * (0.82 + 0.42 * tw);
+      alpha = hEase * (0.48 + 0.42 * tw + 0.14 * radial);
     }
     // -----------------------------------------------------------------------
     // ROLE 4: CONCENTRIC LUMINOUS FLOOR RIPPLES & MISTY STARDUST FLOOR
@@ -1845,22 +1847,26 @@
       alpha = gVis * (0.22 + 0.58 * (1.0 - rNorm * 0.84));
     }
     // -----------------------------------------------------------------------
-    // ROLE 5: CINEMATIC MULTI-DEPTH BOKEH SNOWFALL (matches video t=8..17s!)
+    // ROLE 5: REALISTIC DELICATE WINTER SNOWFALL (crisp flecks + fine tumbling 6-sided ice crystals!)
     // -----------------------------------------------------------------------
     else if (role < 5.5) {
-      float fallSpeed = 0.30 + 0.44 * radial;
+      float fallSpeed = 0.22 + 0.42 * radial;
       float yWrap = mod(aHome.y - uTime * fallSpeed + 12.0, 12.5) - 1.2;
-      float windX = sin(uTime * 0.45 + phase * 18.0 + yWrap * 0.32) * 0.36 + (yWrap * 0.06);
-      float windZ = cos(uTime * 0.35 + phase * 13.0) * 0.22;
+      // Natural gentle cross-breeze + organic individual snowflake flutter!
+      float windX = sin(uTime * 0.52 + phase * 18.0 + yWrap * 0.35) * 0.38
+                  + cos(uTime * 1.15 + phase * 37.0) * 0.10
+                  - (yWrap * 0.045);
+      float windZ = cos(uTime * 0.40 + phase * 13.0) * 0.22;
       localPos = vec3(aHome.x + windX, yWrap, aHome.z + windZ);
 
-      float tw = 0.62 + 0.38 * sin(uTime * 1.8 + phase * 36.0);
+      float tw = 0.58 + 0.42 * sin(uTime * (1.8 + radial * 2.0) + phase * 42.0);
       float topFade = smoothstep(11.2, 9.2, yWrap) * smoothstep(-1.0, 0.5, yWrap);
-      bool isBokehFlake = (radial > 0.78);
-      col = mix(uTreeOuter, vec3(1.0, 0.97, 0.99), isBokehFlake ? 0.55 : 0.78) * (isBokehFlake ? 0.26 : (0.34 + 0.34 * tw));
-      shape = isBokehFlake ? 3.0 : 0.0;
-      ptSize = baseSize * (isBokehFlake ? 1.55 : (0.85 + 0.22 * tw));
-      alpha = uSnow * topFade * (isBokehFlake ? (0.18 + 0.16 * tw) : (0.28 + 0.44 * tw));
+      bool isCrystal = (radial > 0.76);
+      vAngle = phase * 6.283 + uTime * (0.35 + radial * 0.85);
+      col = mix(uTreeOuter, vec3(1.0, 0.98, 1.0), 0.88) * (0.38 + 0.42 * tw);
+      shape = isCrystal ? 6.0 : 0.0;
+      ptSize = baseSize * (0.88 + 0.28 * tw);
+      alpha = uSnow * topFade * (0.28 + 0.52 * tw) * (0.58 + 0.42 * radial);
     }
     // -----------------------------------------------------------------------
     // ROLE 6: VOLUMETRIC BILLOWING PINK NEBULA MIST CLOUDS (scatter & gather!)
@@ -1929,6 +1935,20 @@
     float r2 = dot(uv, uv);
     if (r2 > 1.0) discard;
     float r = sqrt(r2);
+
+    // Shape 6: Delicate tumbling 6-sided natural ice-crystal snowflake (zero blurry grey blobs!)
+    if (vShape > 5.5) {
+      float ang = atan(uv.y, uv.x) + vAngle;
+      float hex = 0.5 + 0.5 * cos(ang * 6.0);
+      float arm = pow(max(hex, 0.0001), 3.2) * exp(-r * 2.5);
+      float core = exp(-r2 * 11.0) * 0.92;
+      float soft = exp(-r2 * 4.6) * (0.28 + 0.22 * hex);
+      float m = (core + arm * 0.68 + soft * 0.38) * pow(max(0.0001, 1.0 - r2), 2.0);
+      float a = m * vAlpha;
+      if (a < 0.003) discard;
+      fragColor = vec4(vColor * a, a);
+      return;
+    }
 
     // Shape 5: Ultra-fine silky 3-bristle frosted pine-needle sprig (zero chunky petal blobs!)
     if (vShape > 4.5) {
@@ -2479,53 +2499,9 @@
   }
   const coreMesh = buildCoreMesh();
 
-  // Sculpted 3D Puffed Heart Inner Core (occludes rear dots so front crystal mosaic sparkles!)
-  const HEART_CENTER_Y = TREE_BASE_Y + TREE_HEIGHT + 0.32;
-  const HEART_SCALE = 0.0258;
-  function buildHeartCoreMesh() {
-    const uSegs = 40, vRings = 10;
-    const verts = [];
-    const ptAt = (uIdx, vFrac, sideSign) => {
-      const t = (uIdx / uSegs) * Math.PI * 2;
-      const cx = 16 * Math.pow(Math.sin(t), 3);
-      const cy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      const fill = vFrac * 0.86;
-      const cz = sideSign * Math.sqrt(Math.max(0.0, 1.0 - vFrac * vFrac)) * 4.2;
-      const x = cx * fill * HEART_SCALE * 1.06;
-      const y = HEART_CENTER_Y + (cy * fill + 2.8) * HEART_SCALE;
-      const z = cz * HEART_SCALE;
-      let nx = cx * fill * 0.06, ny = (cy * fill) * 0.06, nz = sideSign * 0.85;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      return [x, y, z, nx / nl, ny / nl, nz / nl, 1.0, 1.0];
-    };
-    for (const side of [1, -1]) {
-      for (let vi = 0; vi < vRings; vi++) {
-        const v0 = vi / vRings, v1 = (vi + 1) / vRings;
-        for (let ui = 0; ui < uSegs; ui++) {
-          const p00 = ptAt(ui, v0, side);
-          const p10 = ptAt(ui, v1, side);
-          const p11 = ptAt(ui + 1, v1, side);
-          const p01 = ptAt(ui + 1, v0, side);
-          for (const p of [p00, p10, p11, p00, p11, p01]) {
-            verts.push(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
-          }
-        }
-      }
-    }
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
-    return { vao, count: verts.length / 8 };
-  }
-  const heartCoreMesh = buildHeartCoreMesh();
+  // Floating 3D Lace-Diamond Mosaic Heart Anchor (clean magical breathing gap above pine apex!)
+  const HEART_CENTER_Y = TREE_BASE_Y + TREE_HEIGHT + 0.52;
+  const HEART_SCALE = 0.0252;
 
   function buildRibbonMesh(samples, pointFn, widthFn) {
     const pts = [];
@@ -2675,23 +2651,83 @@
       pushP(hx, hy, hz, u, radial, size, rng(), 0, 0, 0, 2.0);
     }
 
-    // B4. Plump Sparkling 3D Rose-Crystal Mosaic Heart Topper (flush on pine apex!)
-    const heartCount = Math.round(3400 * (isMobilePerf ? 0.68 : 1.0));
+    // B4. Pure Floating Lace-Diamond 3D Mosaic Heart Topper (uniform arc-length rim + uniform 2D area interior = ZERO center seam!)
+    const heartCount = Math.round(3000 * (isMobilePerf ? 0.72 : 1.0));
+    const heartPoly = [];
+    const arcLens = [0];
+    const POLY_N = 256;
+    for (let i = 0; i <= POLY_N; i++) {
+      const t = (i / POLY_N) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3) * 1.05;
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      heartPoly.push([x, y]);
+      if (i > 0) {
+        const dx = x - heartPoly[i - 1][0], dy = y - heartPoly[i - 1][1];
+        arcLens.push(arcLens[i - 1] + Math.hypot(dx, dy));
+      }
+    }
+    const totalHeartArc = arcLens[POLY_N];
+    const sampleUniformRim = u => {
+      const target = u * totalHeartArc;
+      let lo = 0, hi = POLY_N;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (arcLens[mid] < target) lo = mid + 1; else hi = mid;
+      }
+      const idx = Math.max(1, lo);
+      const seg = Math.max(1e-6, arcLens[idx] - arcLens[idx - 1]);
+      const f = (target - arcLens[idx - 1]) / seg;
+      return [
+        lerp(heartPoly[idx - 1][0], heartPoly[idx][0], f),
+        lerp(heartPoly[idx - 1][1], heartPoly[idx][1], f)
+      ];
+    };
+    const isInsideHeart = (px, py) => {
+      let inside = false;
+      for (let i = 0, j = POLY_N - 1; i < POLY_N; j = i++) {
+        const xi = heartPoly[i][0], yi = heartPoly[i][1];
+        const xj = heartPoly[j][0], yj = heartPoly[j][1];
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+    const rimCount = Math.round(heartCount * 0.26);
     for (let i = 0; i < heartCount; i++) {
-      const isRim = i < heartCount * 0.34;
-      const t = rng() * Math.PI * 2;
-      const cx = 16 * Math.pow(Math.sin(t), 3);
-      const cy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      const fill = isRim ? (0.94 + rng() * 0.06) : Math.pow(rng(), 0.54) * 0.94;
-      // Place interior particles right on the puffed front/back 3D shell so every mosaic diamond gleams!
-      const side = rng() < 0.5 ? 1 : -1;
-      const shellZ = side * Math.sqrt(Math.max(0.02, 1.0 - fill * fill)) * 4.8 * (isRim ? 0.32 : (0.86 + rng() * 0.16));
-
-      const hx = cx * fill * HEART_SCALE * 1.06;
-      const hy = HEART_CENTER_Y + (cy * fill + 2.8) * HEART_SCALE;
-      const hz = shellZ * HEART_SCALE;
-      const radial = isRim ? 0.98 : fill * 0.82;
-      const size = (isRim ? (2.0 + rng() * 2.4) : (1.6 + rng() * 2.5)) * (isMobilePerf ? 1.10 : 1.0);
+      let cx, cy, edgeDist, radial;
+      if (i < rimCount) {
+        const pt = sampleUniformRim(rng());
+        const jitter = 0.94 + rng() * 0.08;
+        cx = pt[0] * jitter;
+        cy = pt[1] * jitter;
+        edgeDist = 0.14;
+        radial = 0.94;
+      } else {
+        // Uniform 2D area rejection sampling eliminates sin^3(t) vertical center crease completely!
+        let found = false;
+        for (let tries = 0; tries < 24; tries++) {
+          const tx = (rng() * 2 - 1) * 16.8;
+          const ty = -17.2 + rng() * 30.2;
+          if (isInsideHeart(tx, ty)) {
+            cx = tx; cy = ty; found = true; break;
+          }
+        }
+        if (!found) {
+          const pt = sampleUniformRim(rng());
+          const sc = Math.sqrt(rng()) * 0.92;
+          cx = pt[0] * sc; cy = pt[1] * sc;
+        }
+        // Subtle organic lace micro-clustering so deep black starry crevices shimmer through the crystal mosaic
+        const rEst = Math.hypot(cx / 16.5, (cy + 1.5) / 14.5);
+        edgeDist = clamp(1.0 - rEst * 0.85, 0.08, 1.0);
+        radial = clamp(rEst * 0.85, 0.15, 0.90);
+      }
+      const cz = (rng() * 2 - 1) * Math.sqrt(edgeDist) * 3.8 * (i < rimCount ? 0.35 : 0.95);
+      const hx = cx * HEART_SCALE;
+      const hy = HEART_CENTER_Y + (cy + 2.8) * HEART_SCALE;
+      const hz = cz * HEART_SCALE;
+      const size = (i < rimCount ? (1.7 + rng() * 2.0) : (1.5 + rng() * 2.4)) * (isMobilePerf ? 1.08 : 1.0);
       pushP(hx, hy, hz, 1.0, radial, size, rng(), 0, 0, 0, 3.0);
     }
 
@@ -2719,16 +2755,16 @@
       pushP(hx, hy, hz, 0.0, rNorm, size, rng(), 0, 0, 0, 4.0);
     }
 
-    // B6. Cinematic Multi-Depth Bokeh Snowfall (crisp snow + dreamy softly blurred bokeh flakes!)
-    const snowCount = Math.round(1600 * (isMobilePerf ? 0.62 : 1.0));
+    // B6. Natural Delicate Winter Snowfall (fine icy snow flecks + delicate tumbling crystalline flakes!)
+    const snowCount = Math.round(2200 * (isMobilePerf ? 0.62 : 1.0));
     for (let i = 0; i < snowCount; i++) {
       const spreadX = (rng() - 0.5) * 24.0;
       const spreadY = rng() * 12.5 - 1.0;
-      const spreadZ = (rng() - 0.5) * 16.0 - 1.2;
+      const spreadZ = (rng() - 0.5) * 16.0 - 1.5;
       const depthFactor = rng();
-      const size = (depthFactor > 0.78
-        ? (6.0 + rng() * 8.5)
-        : (1.5 + Math.pow(depthFactor, 1.6) * 3.8)) * (isMobilePerf ? 1.08 : 1.0);
+      const size = (depthFactor > 0.76
+        ? (2.9 + rng() * 1.9)
+        : (1.05 + Math.pow(depthFactor, 1.4) * 1.85)) * (isMobilePerf ? 1.06 : 1.0);
       pushP(spreadX, spreadY, spreadZ, 0.5, depthFactor, size, rng(), 0, 0, 0, 5.0);
     }
 
@@ -3419,25 +3455,6 @@
       gl.drawArrays(gl.TRIANGLES, 0, coreMesh.count);
     }
 
-    // 1.4B Sculpted 3D Puffed Heart Inner Core (occludes rear heart mosaic dots so front sparkles!)
-    if (heartP > 0.12) {
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(progCore);
-      gl.uniformMatrix4fv(uCore.uViewProj, false, viewProj);
-      gl.uniformMatrix4fv(uCore.uTreeRot, false, heartRotMat);
-      gl.uniform3fv(uCore.uCamPos, eye);
-      gl.uniform3fv(uCore.uCoreDark, livePal.coreDark);
-      gl.uniform3fv(uCore.uTreeInner, livePal.heartRim);
-      gl.uniform3fv(uCore.uTreeOuter, livePal.heartCore);
-      gl.uniform1f(uCore.uGatherAlpha, smoothstep(0.12, 0.85, heartP));
-      gl.uniform1f(uCore.uIsHeartCore, 1.0);
-      gl.bindVertexArray(heartCoreMesh.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, heartCoreMesh.count);
-    }
-
     // 1.5 MASTER HYBRID 2-PASS PARTICLE CLOUD
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(false);
@@ -3621,13 +3638,13 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    // Whisper-soft rose aura behind 3D Heart (ZERO horizontal flare so mosaic heart stays razor-crisp!)
+    // Whisper-soft rose aura behind 3D Heart (keeps lace-diamond mosaic crisp & translucent!)
     if (heartP > 0.05) {
       const hBeat = 0.88 + 0.12 * Math.sin(t * 2.4);
       gl.uniform3f(uFlare.uWorldPos, 0, HEART_CENTER_Y + 0.02, 0);
-      gl.uniform2f(uFlare.uSize, 1.15, 0.62);
+      gl.uniform2f(uFlare.uSize, 1.05, 0.58);
       gl.uniform1f(uFlare.uMode, 0.0);
-      gl.uniform1f(uFlare.uIntensity, heartP * 0.14 * hBeat);
+      gl.uniform1f(uFlare.uIntensity, heartP * 0.05 * hBeat);
       gl.uniform1f(uFlare.uAnamorphic, 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
